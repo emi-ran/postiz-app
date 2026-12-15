@@ -2,7 +2,7 @@
 
 Bu sürüm tek kullanıcı ve tek backend süreci için hazırlandı. İki Instagram profesyonel hesabı aynı Instagram uygulamasını kullanabilir. Her hesap Postiz içinde ayrı kanal olarak eklenir. YouTube ve ileride TikTok için ayrı uygulama kimlikleri kullanılır. Takvim, taslaklar, zamanlama, medya kütüphanesi, kapak görselleri, analizler, Public API ve MCP korunur.
 
-Instagram bağlantısı başarısız olursa backend günlüğünde Meta hata kodu ve alt kodu yer alır. Kimlik bilgileri ve Meta yanıtının metni kaydedilmez.
+Instagram bağlantısı başarısız olursa backend günlüğünde Meta hata kodu ve alt kodu yer alır. Kimlik bilgileri ve Meta yanıtının metni kaydedilmez. Unified Login kod değişiminde girişte kullanılan dönüş adresi de gönderilir.
 
 ## Yeni kurulum
 

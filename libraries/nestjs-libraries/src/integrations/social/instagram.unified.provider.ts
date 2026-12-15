@@ -95,6 +95,8 @@ export class InstagramUnifiedProvider extends InstagramProvider {
       new URLSearchParams({
         client_id: process.env.INSTAGRAM_APP_ID!,
         client_secret: process.env.INSTAGRAM_APP_SECRET!,
+        redirect_uri: process.env.FRONTEND_URL!.replace(/\/$/, '') +
+          '/integrations/social/instagram-standalone',
         code: params.code,
       })
     );
