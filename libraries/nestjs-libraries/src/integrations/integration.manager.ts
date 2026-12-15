@@ -5,12 +5,15 @@ import { SocialProvider } from '@gitroom/nestjs-libraries/integrations/social/so
 import { YoutubeProvider } from '@gitroom/nestjs-libraries/integrations/social/youtube.provider';
 import { TiktokProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.provider';
 import { TiktokBusinessProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.business.provider';
+import { InstagramUnifiedProvider } from './social/instagram.unified.provider';
 import { InstagramStandaloneProvider } from '@gitroom/nestjs-libraries/integrations/social/instagram.standalone.provider';
 import { SocialAbstract } from '@gitroom/nestjs-libraries/integrations/social.abstract';
 import { AutomationActionParams } from '@gitroom/nestjs-libraries/integrations/automation.decorator';
 
 export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
-  new InstagramStandaloneProvider(),
+  process.env.INSTAGRAM_CONFIG_ID
+    ? new InstagramUnifiedProvider()
+    : new InstagramStandaloneProvider(),
   new YoutubeProvider(),
   new TiktokProvider(),
   new TiktokBusinessProvider(),
