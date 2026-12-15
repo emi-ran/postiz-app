@@ -71,8 +71,12 @@ export class InstagramUnifiedProvider extends InstagramProvider {
     });
     const result = await response.json().catch(() => null);
     if (!response.ok || !result || result.error) {
+      const code = Number.isInteger(result?.error?.code) ? result.error.code : 'unknown';
+      const subcode = Number.isInteger(result?.error?.error_subcode)
+        ? result.error.error_subcode
+        : 'unknown';
       throw new Error(
-        'Instagram Graph request failed (HTTP ' + response.status + ')'
+        'Instagram Graph request failed (HTTP ' + response.status + ', code ' + code + ', subcode ' + subcode + ')'
       );
     }
     return result;

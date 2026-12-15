@@ -2,6 +2,8 @@
 
 Bu sürüm tek kullanıcı ve tek backend süreci için hazırlandı. İki Instagram profesyonel hesabı aynı Instagram uygulamasını kullanabilir. Her hesap Postiz içinde ayrı kanal olarak eklenir. YouTube ve ileride TikTok için ayrı uygulama kimlikleri kullanılır. Takvim, taslaklar, zamanlama, medya kütüphanesi, kapak görselleri, analizler, Public API ve MCP korunur.
 
+Instagram bağlantısı başarısız olursa backend günlüğünde Meta hata kodu ve alt kodu yer alır. Kimlik bilgileri ve Meta yanıtının metni kaydedilmez.
+
 ## Yeni kurulum
 
 1. Windows üzerinde `Copy-Item .env.example .env` komutuyla yeni ayar dosyası oluşturun. Mevcut bir .env dosyasını ezmeyin. POSTGRES_PASSWORD için rastgele uzun bir harf ve rakam dizisi, JWT_SECRET için farklı ve güçlü bir sır kullanın. Sırları Git'e eklemeyin.
