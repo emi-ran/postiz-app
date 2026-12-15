@@ -50,6 +50,10 @@ Geliştirme için docker-compose.dev.yaml yalnız PostgreSQL ve Temporal başlat
 
 ## Dokploy ve GHCR
 
+Temporal SQL kurulumunda `SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES=true` örnek alanları kapatır. Postiz, organizationId ve postId için iki Text alanına ihtiyaç duyar. Eski örnek alanlar otomatik kaldırılmaz. İlk kurulumda bu sınıra takılırsanız Temporal DEFAULT_NAMESPACE ve Postiz TEMPORAL_NAMESPACE değerlerine aynı yeni adı verin. Mevcut zamanlanmış işlerin olduğu kurulumlarda namespace değişikliği eski işleri taşımaz.
+
+Temporal sağlık kontrolü Docker ağı içinde `temporal:7233` adresini kullanır. Eski Raw şablonlarında sağlık kontrolündeki `127.0.0.1:7233` adresini değiştirin. Bu düzeltme için imajı yeniden derlemek gerekmez.
+
 1. Forka değişiklikleri gönderdikten sonra Actions → Build slim image → Run workflow ile main üzerinde imajı yayımlayın. Push tek başına bu workflow'u tetiklemez. Paket adı ghcr.io/emi-ran/postiz-app:slim. Görünürlüğü GitHub Packages içinde kontrol edin. Özel pakette Dokploy Registry için ghcr.io adresini, GitHub kullanıcı adını ve paket okuma izni olan bir classic token kullanın. Registry parolasını Postiz ortam değişkenlerine koymayın.
 2. Dokploy'da yeni bir Docker Compose servisi açın. GitHub kaynağında emi-ran/postiz-app, main ve ./docker-compose.yaml seçin. Repodaki dynamicconfig/production-sql.yaml göreli olarak bağlanır, bu nedenle yalnız YAML metnini yapıştırmak yeterli olmaz.
 3. Environment içinde MAIN_URL, POSTGRES_PASSWORD, JWT_SECRET ve kanal bilgilerini girin. HTTPS domain hedefi postiz servisinin 5000 numaralı container portudur. Host üzerinde 5000 doluysa POSTIZ_PORT değerini değiştirin. Domain hedefi yine 5000 kalır.
