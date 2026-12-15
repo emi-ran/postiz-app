@@ -43,11 +43,17 @@ export const getTemporalModule = (
               { identifier: 'main', maxConcurrentJob: undefined },
               ...socialIntegrationList,
             ]
-              .filter((f) => f.identifier.indexOf('-') === -1)
               .map((integration) => ({
                 integration,
                 taskQueue: integration.identifier.split('-')[0],
               }))
+              // Variants like `instagram-standalone` share the queue of their
+              // base name (`instagram`, see posts.service). Keep one worker per
+              // queue so a trimmed provider list still gets its queue.
+              .filter(
+                ({ taskQueue }, index, all) =>
+                  all.findIndex((a) => a.taskQueue === taskQueue) === index
+              )
               .filter(({ taskQueue }) => !excludeQueues.includes(taskQueue))
               .map(({ integration, taskQueue }) => {
                 // Split the per-provider cap across the servers sharing this
