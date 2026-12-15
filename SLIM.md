@@ -30,6 +30,7 @@ docker compose up -d
 - INSTAGRAM_CONFIG_ID boşsa eski Instagram Standalone akışı kullanılır. Bu modda Instagram uygulama anahtarları gerekir. Mod değişiminde eski hesapları yeniden yetkilendirin.
 - YouTube için YOUTUBE_CLIENT_ID ve YOUTUBE_CLIENT_SECRET değerlerini girin. Google OAuth web istemcisinde redirect yolu /integrations/social/youtube. Videonun Shorts sınıflandırmasını YouTube yapar. Özel kapak uygulaması kanal izinlerine bağlıdır.
 - TikTok hazır olunca TIKTOK_CLIENT_ID ve TIKTOK_CLIENT_SECRET girin. Redirect yolu /integrations/social/tiktok. Business seçeneği ayrı kimlik bilgileri kullanır.
+- Kişisel kurulumun İngilizce gizlilik ve kullanım koşulları sayfaları `/privacy.html` ve `/terms.html` adreslerindedir. İşletmeci iletişimi ve gerçek veri işleme uygulamaları değişirse bu sayfaları güncelleyin.
 - Her redirect yolunun önüne MAIN_URL ekleyin. Ayar değişiklikleri sonrasında ilgili container'ı yeniden oluşturun.
 - MCP istemcisinde Streamable HTTP adresi olarak MAIN_URL sonuna /api/mcp ekleyin. Authorization başlığına Bearer ile Postiz API anahtarını koyun. Anahtarı URL içine yazmayın. Harici proxy akış yanıtlarını tamponlamamalı ve video yükleme sınırı yeterli olmalı. API anahtarı yayınlama ve silme yetkisi de verebilir. Yalnız taslak istediğinizde ajanın araç izinlerini de buna göre sınırlayın.
 - Özel kapak için video eki üzerindeki thumbnail görsel adresini veya Instagram için thumbnailTimestamp değerini milisaniye olarak kullanın. İlk paylaşım öncesinde doğru kanal, video, kapak, saat ve saat dilimini kontrol edin.
