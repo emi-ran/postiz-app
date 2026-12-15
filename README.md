@@ -1,3 +1,5 @@
+> **Personal fork** · For this version use [the slim deployment guide](SLIM.md). The upstream feature list below describes the full project. This fork registers Instagram Standalone, YouTube, TikTok and TikTok Business. Its Compose stack runs Postiz, PostgreSQL and Temporal.
+
 <p align="center">
   <a href="https://postiz.com/" target="_blank">
   <picture>
@@ -130,7 +132,7 @@
 
 ## Quick Start
 
-To have the project up and running, please follow the [Quick Start Guide](https://docs.postiz.com/quickstart)
+Follow the [slim deployment guide](SLIM.md) for this fork. The [upstream guide](https://docs.postiz.com/quickstart) describes the original distribution.
 
 ## Sponsor Postiz
 

@@ -1,33 +1,11 @@
-import { Dub } from '@gitroom/nestjs-libraries/short-linking/providers/dub';
 import { Empty } from '@gitroom/nestjs-libraries/short-linking/providers/empty';
 import { ShortLinking } from '@gitroom/nestjs-libraries/short-linking/short-linking.interface';
 import { Injectable } from '@nestjs/common';
-import { ShortIo } from './providers/short.io';
-import { Kutt } from './providers/kutt';
-import { LinkDrip } from './providers/linkdrip';
 import { uniq } from 'lodash';
 import striptags from 'striptags';
 import { schemeUrl } from '@gitroom/helpers/utils/strip.links';
 
-const getProvider = (): ShortLinking => {
-  if (process.env.DUB_TOKEN) {
-    return new Dub();
-  }
-
-  if (process.env.SHORT_IO_SECRET_KEY) {
-    return new ShortIo();
-  }
-
-  if (process.env.KUTT_API_KEY) {
-    return new Kutt();
-  }
-
-  if (process.env.LINK_DRIP_API_KEY) {
-    return new LinkDrip();
-  }
-
-  return new Empty();
-};
+const getProvider = (): ShortLinking => new Empty();
 
 // the pictures inside an HTML post body have to stay on the media library, a
 // short link instead of their source breaks them

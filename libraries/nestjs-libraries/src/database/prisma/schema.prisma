@@ -1947,3 +1947,12 @@ model Announcement {
   color       AnnouncementColor @default(INFO)
   createdAt   DateTime          @default(now())
 }
+
+model TransientStore {
+  key       String    @id
+  value     String
+  kind      String
+  expiresAt DateTime?
+
+  @@index([expiresAt])
+}

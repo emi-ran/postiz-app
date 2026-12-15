@@ -1,44 +1,77 @@
-import { Redis } from 'ioredis';
+import { PrismaClient } from '@prisma/client';
 
-// Create a mock Redis implementation for testing environments
-class MockRedis {
-  private data: Map<string, any> = new Map();
-
-  async get(key: string) {
-    return this.data.get(key);
+// Lazily create a small, separate pool: this module is also used outside Nest.
+let client: PrismaClient | undefined;
+function db() {
+  if (!client) {
+    const url = new URL(process.env.DATABASE_URL!);
+    url.searchParams.set('connection_limit', '1');
+    client = new PrismaClient({ datasources: { db: { url: url.toString() } } });
+    const store = client;
+    const cleanup = setInterval(() => {
+      void store.$executeRaw`
+        DELETE FROM "TransientStore"
+        WHERE "expiresAt" <= NOW()
+      `.catch((error) => console.error('Transient store cleanup failed', error));
+    }, 60 * 60 * 1000);
+    cleanup.unref();
   }
-
-  async set(key: string, value: any) {
-    this.data.set(key, value);
-    return 'OK';
-  }
-
-  async del(key: string) {
-    this.data.delete(key);
-    return 1;
-  }
-
-  async rpush(key: string, value: any) {
-    this.data.set(key, [...(this.data.get(key) || []), value]);
-    return this.data.get(key).length;
-  }
-
-  async lrange(key: string, start: number, end: number) {
-    const list = this.data.get(key) || [];
-    return list.slice(start, end === -1 ? undefined : end + 1);
-  }
-
-  async expire() {
-    return 1;
-  }
-
-  // Add other Redis methods as needed for your tests
+  return client;
 }
 
-// Use real Redis if REDIS_URL is defined, otherwise use MockRedis
-export const ioRedis = process.env.REDIS_URL
-  ? new Redis(process.env.REDIS_URL, {
-      maxRetriesPerRequest: null,
-      connectTimeout: 10000,
-    })
-  : (new MockRedis() as unknown as Redis); // Type cast to Redis to maintain interface compatibility
+class PostgresRedis {
+  async get(key: string): Promise<string | null> {
+    const rows = await db().$queryRaw<{ value: string }[]>`
+      SELECT value FROM "TransientStore"
+      WHERE key = ${key} AND ("expiresAt" IS NULL OR "expiresAt" > NOW()) AND kind = 'string'`;
+    return rows[0]?.value ?? null;
+  }
+
+  async set(key: string, value: string, expiry?: 'EX', seconds?: number, condition?: 'NX'): Promise<'OK' | null> {
+    const ttl = expiry === 'EX' ? seconds! : null;
+    const rows = condition === 'NX'
+      ? await db().$queryRaw<{ key: string }[]>`
+      INSERT INTO "TransientStore" (key, value, kind, "expiresAt") VALUES (${key}, ${String(value)}, 'string', CASE WHEN ${ttl}::integer IS NULL THEN NULL ELSE NOW() + ${ttl}::integer * INTERVAL '1 second' END)
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, kind = EXCLUDED.kind, "expiresAt" = EXCLUDED."expiresAt"
+      WHERE "TransientStore"."expiresAt" <= NOW()
+      RETURNING key`
+      : await db().$queryRaw<{ key: string }[]>`
+      INSERT INTO "TransientStore" (key, value, kind, "expiresAt") VALUES (${key}, ${String(value)}, 'string', CASE WHEN ${ttl}::integer IS NULL THEN NULL ELSE NOW() + ${ttl}::integer * INTERVAL '1 second' END)
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, kind = EXCLUDED.kind, "expiresAt" = EXCLUDED."expiresAt"
+      RETURNING key`;
+    return rows.length ? 'OK' : null;
+  }
+
+  async del(key: string): Promise<number> {
+    return db().$executeRaw`
+      DELETE FROM "TransientStore"
+      WHERE key = ${key} AND ("expiresAt" IS NULL OR "expiresAt" > NOW())`;
+  }
+
+  async rpush(key: string, value: string): Promise<number> {
+    const rows = await db().$queryRaw<{ length: number }[]>`
+      INSERT INTO "TransientStore" (key, value, kind, "expiresAt") VALUES (${key}, jsonb_build_array(${String(value)}::text)::text, 'list', NULL)
+      ON CONFLICT (key) DO UPDATE SET value = CASE WHEN "TransientStore"."expiresAt" <= NOW() THEN EXCLUDED.value ELSE ("TransientStore".value::jsonb || EXCLUDED.value::jsonb)::text END, kind = 'list', "expiresAt" = CASE WHEN "TransientStore"."expiresAt" <= NOW() THEN NULL ELSE "TransientStore"."expiresAt" END
+      RETURNING jsonb_array_length(value::jsonb) AS length`;
+    return rows[0].length;
+  }
+
+  async lrange(key: string, start: number, end: number): Promise<string[]> {
+    const rows = await db().$queryRaw<{ value: string }[]>`
+      SELECT value FROM "TransientStore"
+      WHERE key = ${key} AND kind = 'list' AND ("expiresAt" IS NULL OR "expiresAt" > NOW())`;
+    if (!rows.length) return [];
+    const list: string[] = JSON.parse(rows[0].value);
+    const from = start < 0 ? Math.max(list.length + start, 0) : start;
+    const to = end < 0 ? list.length + end : end;
+    return to < 0 || from > to ? [] : list.slice(from, to + 1);
+  }
+
+  async expire(key: string, seconds: number): Promise<number> {
+    return db().$executeRaw`
+      UPDATE "TransientStore" SET "expiresAt" = NOW() + ${seconds}::integer * INTERVAL '1 second'
+      WHERE key = ${key} AND ("expiresAt" IS NULL OR "expiresAt" > NOW())`;
+  }
+}
+
+export const ioRedis = new PostgresRedis();
